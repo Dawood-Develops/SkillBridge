@@ -1,6 +1,6 @@
 # SkillBridge
 
-Software Engineering semester project · **Mussadaq Khawar**
+Software Engineering semester project
 
 SkillBridge connects students with businesses offering short projects. Students browse openings and apply after enrollment verification. Businesses review applications, track assignments, and request revisions. Administrators review enrollment documents, moderate accounts and listings, and resolve reports.
 
@@ -30,23 +30,23 @@ On macOS or Linux, create the virtual environment with `python3.13 -m venv .venv
 
 Choose the matching [login tab](http://127.0.0.1:8000/login). Each demo account uses **DemoBridge42!**. Log out before changing roles, or use separate browser profiles.
 
-| Role | Display name | Email | Starting point |
-| --- | --- | --- | --- |
-| Student | Mussadaq Khawar | student@skillbridge.test | Verified, with applications and work in several stages |
-| Student | Hamza Malik | pending@skillbridge.test | Waiting for enrollment review |
-| Business | Zain Ahmed · Kite Studio | business@skillbridge.test | Projects, applicants and submissions |
-| Business | Hassan Ali · Nori Labs | studio@skillbridge.test | Software projects |
-| Business | Omar Saeed · Harbor Analytics | data@skillbridge.test | Research projects |
-| Business | Usman Tariq · Mori Press | research@skillbridge.test | Publishing projects |
-| Admin | Bilal Farooq | admin@skillbridge.test | Moderation queue, reports and history |
+| Role | Email | Starting point |
+|---|---|---|
+| Student | student@skillbridge.test | Verified, with applications and work in several stages |
+| Student | pending@skillbridge.test | Waiting for enrollment review |
+| Business | business@skillbridge.test | Projects, applicants and submissions |
+| Business | studio@skillbridge.test | Software projects |
+| Business | data@skillbridge.test | Research projects |
+| Business | research@skillbridge.test | Publishing projects |
+| Admin | admin@skillbridge.test | Moderation queue, reports and history |
 
 ## Demonstrate the workflow
 
-1. Sign in as Mussadaq. Search for **Mobile App UI Design**. Submit a cover letter of at least 50 characters.
-2. Sign in as Zain. In **My projects**, open that project's applications and accept Mussadaq. This creates an assignment and fills the last position.
-3. As Mussadaq, open **Assignments**, start work, add a progress note, and submit `fixtures/submission.pdf` or a project URL.
-4. As Zain, download the work and request a revision with at least ten characters of feedback. Submit another version as Mussadaq. Complete the assignment as Zain. Each participant can leave one review.
-5. As Bilal, open **Moderation** and review Hamza’s fictional enrollment card. Request resubmission with separate private notes and student feedback. As Hamza, upload `fixtures/card.pdf`. Return as Bilal to approve it.
+1. Sign in using the verified Student account. Search for **Mobile App UI Design**. Submit a cover letter of at least 50 characters.
+2. Sign in using a Business account. In **My projects**, open that project's applications and accept the student. This creates an assignment and fills the last position.
+3. As the Student, open **Assignments**, start work, add a progress note, and submit `fixtures/submission.pdf` or a project URL.
+4. As the Business, download the work and request a revision with at least ten characters of feedback. Submit another version as the Student. Complete the assignment as the Business. Each participant can leave one review.
+5. As the Admin, open **Moderation** and review the pending Student's fictional enrollment card. Request resubmission with separate private notes and student feedback. As the Student, upload `fixtures/card.pdf`. Return as the Admin to approve it.
 6. Open **Reports** and inspect a reported item. Record a decision, then sign in as the reporter to check its status on the profile. Use the bell to see notifications.
 
 The seed includes seven accounts, ten projects, five applications, four assignments, three submissions, one review, one report and two notifications. The homepage shows the latest three openings. Five listings accept applications on a fresh run. Deadlines use UTC and include the full date. The app displays compensation in USD and does not process payments.
@@ -54,7 +54,7 @@ The seed includes seven accounts, ten projects, five applications, four assignme
 ## Implementation
 
 | File or folder | Responsibility |
-| --- | --- |
+|---|---|
 | `main.py` | FastAPI application, static assets, error pages and Uvicorn startup |
 | `web.py` | Session cookies, CSRF validation, role dependencies, form validation, pagination and Jinja environment |
 | `models.py`, `database.py` | SQLAlchemy models, Pydantic settings, database setup and demo data |
