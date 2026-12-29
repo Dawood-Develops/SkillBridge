@@ -1,0 +1,102 @@
+[
+  [
+    "business",
+    "Campus wayfinding study",
+    "Design",
+    "Interviews, Maps",
+    0,
+    "2 weeks",
+    "completed",
+    "Summarize five campus walks and identify three spots where visitors get lost."
+  ],
+  [
+    "business",
+    "Library booking prototype",
+    "UI/UX",
+    "Figma, Research",
+    340,
+    "3 weeks",
+    "submitted",
+    "Prototype a study room reservation flow with clear availability and cancellation states."
+  ],
+  [
+    "business",
+    "Accessible checkout audit",
+    "Web Development",
+    "HTML, WCAG",
+    260,
+    "2 weeks",
+    "revision_requested",
+    "Test our checkout using a keyboard and screen reader. Include prioritized changes and annotated screenshots."
+  ],
+  [
+    "business",
+    "Community events calendar",
+    "Web Development",
+    "Laravel, SQLite",
+    460,
+    "4 weeks",
+    "active",
+    "Build a searchable list of workshops and a downloadable calendar for local clubs."
+  ],
+  [
+    "business",
+    "Art fair poster series",
+    "Design",
+    "Illustrator, Print",
+    180,
+    "1 week",
+    "draft",
+    "Create three coordinated posters and export print-ready artwork."
+  ],
+  [
+    "business",
+    "Design system inventory",
+    "Design",
+    "Figma, UI audit",
+    280,
+    "2 weeks",
+    "pending",
+    "Group existing interface elements into components and document missing states for our design library."
+  ],
+  [
+    "research",
+    "Book launch campaign",
+    "Marketing",
+    "Copywriting, Social media",
+    200,
+    "2 weeks",
+    null,
+    "Plan a launch campaign for an independent poetry collection. Draft five posts and a newsletter."
+  ],
+  [
+    "data",
+    "Sales Data Dashboard",
+    "Data Analysis",
+    "Python, SQL, Power BI",
+    400,
+    "3 weeks",
+    null,
+    "Turn anonymized shop orders into a dashboard comparing weekly sales, revenue and returns. Include a short guide for staff."
+  ],
+  [
+    "studio",
+    "E-commerce Landing Page",
+    "Web Development",
+    "React, Tailwind CSS",
+    500,
+    "4 weeks",
+    null,
+    "Implement a fast, responsive storefront for a ceramic studio. Use the supplied wireframes and test the collection filters on mobile."
+  ],
+  [
+    "business",
+    "Mobile App UI Design",
+    "UI/UX",
+    "Figma, UI/UX, Prototyping",
+    350,
+    "2 weeks",
+    null,
+    "Design the onboarding and browsing screens for a campus book exchange. Deliver a clickable prototype and a short walkthrough of your design decisions."
+  ]
+]

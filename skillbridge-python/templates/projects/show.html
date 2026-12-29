@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+    {% from 'components/report.html' import report_form with context %}
+    <a href="/projects">
+        ← All projects</a>
+    <div class="grid columns">
+        <article class="panel stack">
+            <div class="split"><span class="badge">{{ project.category }}</span><span
+                    class="pay">{{ project.compensation() }} · {{ project.compensation_type|capitalize }}</span>
+            </div>
+            <h1>{{ project.title }}</h1>
+            {% if viewer %}<a
+                    href="/profile/{{ project.business.user_id }}">{{ project.business.business_name }}
+            ↗</a>{% else %}<p>{{ project.business.business_name }}</p>{% endif %}
+        <div class="tags">
+            {% for skill in project.skill_list %}
+                <span>{{ skill }}</span>
+            {% endfor %}
+        </div>
+        <p class="copy">{{ project.description }}</p>
+        <div class="meta">{{ icon('clock') }}{{ project.duration }} · {{ project.difficulty|capitalize }}
+        </div>
+        {% if viewer and not owner %}
+            {{ report_form('project', project.id) }}
+        {% endif %}
+    </article>
+    <aside class="panel stack">
+        <h2>Applications</h2>
+        <p>Apply by {{ project.deadline|date }} (UTC)<br>{{ project.remaining() }} of
+            {{ project.positions }} positions available</p>
+        {% if owner %}
+            <div class="actions"><a class="btn" href="/business/projects/{{ project.id }}/applications">View
+                    applications</a><a href="/business/projects/{{ project.id }}/edit">Edit project</a></div>
+        {% elif application %}
+            <p>Your application is <span
+                    class="badge {{ application.status }}">{{ application.status|replace('_', ' ') }}</span>
+            </p><a href="/student/dashboard">Track application</a>
+        {% elif not available %}
+            <p>Applications are closed.</p>
+        {% elif not viewer %}
+            <a class="btn" href="/login">Login to apply {{ icon('arrow') }}</a>
+            <p>New here? <a href="/register">Register as a student</a></p>
+        {% elif role != 'student' %}
+            <p>Only verified students can apply.</p>
+        {% elif viewer.student_profile.status != 'verified' %}
+            <a href="/student/dashboard">Verify your student card before applying</a>
+        {% else %}
+            <form class="stack" action="/student/projects/{{ project.id }}/apply" method="post"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+                <label>Cover letter
+                    <textarea name="cover_letter" minlength="50" maxlength="5000" required>{{ old('cover_letter') }}</textarea><small>50–5,000 characters</small>
+                </label>
+                <label>Relevant skills<input name="skills" maxlength="255"
+                        value="{{ old('skills', viewer.student_profile.skills) }}"></label>
+                <label>Portfolio URL (optional)<input type="url" name="portfolio_url" maxlength="255"
+                        value="{{ old('portfolio_url', viewer.student_profile.portfolio_url) }}"></label>
+                <button>Submit application {{ icon('arrow') }}</button>
+            </form>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

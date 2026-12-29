@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+    <div class="panel banner">
+        <div class="eyebrow">Platform overview</div>
+        <h1>Admin Dashboard</h1>
+        <div class="actions"><a class="btn" href="/admin/users">Review cards</a><a class="btn outline"
+                href="/admin/reports">View reports</a></div>
+    </div>
+    <div class="grid three">
+        {% for label, count in stats.items() %}
+            <div class="panel">{{ label }}<span class="metric">{{ count }}</span></div>
+        {% endfor %}
+    </div>
+    <h2>Moderation history</h2>
+    {% for event in events %}
+        <div class="panel">
+            <div class="split">
+                <h4>{{ event.name }} · {{ event.action|replace('_', ' ') }} · {{ event.subject }}
+                    #{{ event.subject_id }}</h4><time>{{ event.created_at }} UTC</time>
+            </div>
+            <p>{{ event.notes }}</p>
+        </div>
+    {% else %}<p class="panel">No moderation decisions recorded yet.</p>
+    {% endfor %}
+    {{ pager(events) }}
+{% endblock %}

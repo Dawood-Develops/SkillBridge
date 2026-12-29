@@ -1,0 +1,133 @@
+{% extends "layouts/app.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+    <div class="split">
+        <h1>Assignments</h1>
+        <form class="filters"><label>Status<select name="status" aria-label="Assignment status">
+                    <option value="">All statuses</option>
+                    {% for status in statuses %}
+                        <option value="{{ status }}" {% if query('status') == status %}selected{% endif %}>{{ statuses[status] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label><button class="compact">Filter</button></form>
+    </div>
+    {% for work in assignments %}
+        {% set status = work.status %}
+        {% set person = work.business.user if student else work.student %}
+        {% set retry = old('work_id')|int == work.id %}
+        <article class="panel stack" id="work-{{ work.id }}">
+            <div class="split">
+                <h3>{{ work.project.title }}</h3><span
+                    class="badge {{ status }}">{{ statuses[status] }}</span>
+            </div>
+            <div class="actions"><a
+                    href="/profile/{{ person.id }}">{{ work.business.business_name if student else person.name }}
+                    ↗</a>
+                {% if not work.project.suspended_at and not work.business.user.suspended_at %}
+                    <a href="/projects/{{ work.project_id }}">Project brief</a>
+                {% endif %}
+                <small>Updated {{ work.updated_at|ago }}</small>
+            </div>
+            {% if work.progress %}
+                <p class="copy">Progress · {{ work.progress }}</p>
+            {% endif %}
+            {% if work.revision_note %}
+                <div class="notice">Revision request · {{ work.revision_note }}</div>
+            {% endif %}
+            {% for submission in work.submissions %}
+                <div class="panel">
+                    <div class="split">
+                        <h4>Version {{ submission.version }}</h4>
+                        <time>{{ submission.created_at|date }}</time>
+                    </div>
+                    <p class="copy">{{ submission.notes }}</p>
+                    <div class="actions">
+                        {% if submission.file_path %}
+                            <a href="/submissions/{{ submission.id }}/download">Download
+                                {{ submission.original_filename }}</a>
+                        {% endif %}
+                        {% if submission.work_url %}
+                            <a href="{{ submission.work_url }}" rel="noreferrer">Open project link ↗</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+            {% if student and status in ['assigned', 'active', 'revision_requested'] %}
+                <details {% if status == 'assigned' or (retry and old('progress')) %} open {% endif %}>
+                    <summary>{{ 'Begin assignment' if status == 'assigned' else 'Update progress' }}</summary>
+                    <form class="stack" method="post" action="/student/assignments/{{ work.id }}/progress"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><input
+                            type="hidden" name="work_id" value="{{ work.id }}">
+                        <label>Progress note (optional)
+                            <textarea name="progress" maxlength="1000">{{ old('progress', work.progress) if retry else work.progress }}</textarea>
+                        </label>
+                        <button>{{ 'Start work' if status == 'assigned' else 'Save progress' }}</button>
+                    </form>
+                </details>
+                {% if status != 'assigned' %}
+                    <details {% if retry and not old('progress') %} open {% endif %}>
+                        <summary>{{ 'Submit work' if status == 'active' else 'Submit revision' }}</summary>
+                        <form class="stack" method="post"
+                            action="/student/assignments/{{ work.id }}/{{ 'submit' if status == 'active' else 'resubmit' }}"
+                            enctype="multipart/form-data"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+                            <input type="hidden" name="work_id" value="{{ work.id }}">
+                            <p>Attach a file, a link, or both.</p>
+                            <div class="grid two"><label>File · PDF, ZIP, DOC(X), JPG or PNG up to 20 MB<input
+                                        type="file" name="submission_file"
+                                        accept=".pdf,.zip,.doc,.docx,.jpg,.jpeg,.png"></label>
+                                <label>Project URL<input type="url" name="work_url" maxlength="255"
+                                        value="{{ old('work_url') if retry else '' }}"></label>
+                            </div>
+                            <label>Notes
+                                <textarea name="notes" maxlength="2000">{{ old('notes') if retry else '' }}</textarea>
+                            </label>
+                            <button>Send submission</button>
+                        </form>
+                    </details>
+                {% endif %}
+            {% elif not student and status == 'submitted' %}
+                <form action="/business/assignments/{{ work.id }}/complete" method="post"
+                    data-confirm="Approve this submission and finish the assignment?"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><button>Mark
+                        complete</button></form>
+                <details {% if retry %} open {% endif %}>
+                    <summary>Request revision</summary>
+                    <form class="stack" action="/business/assignments/{{ work.id }}/request-revision"
+                        method="post"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><input type="hidden" name="work_id"
+                            value="{{ work.id }}"><label>Changes needed
+                            <textarea name="revision_reason" required minlength="10" maxlength="500">{{ old('revision_reason') if retry else '' }}</textarea>
+                        </label><button>Send revision request</button></form>
+                </details>
+            {% endif %}
+            {% if status not in ['completed', 'cancelled'] %}
+                <form method="post" action="/{{ role }}/assignments/{{ work.id }}/cancel"
+                    data-confirm="Cancel this assignment permanently? Both participants will be notified."><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><button
+                        class="link">Cancel assignment</button></form>
+            {% elif status == 'completed' %}
+                {% set review = work.review_by(viewer.id) %}
+                {% if review %}
+                    <p>Your review · {{ review.rating }}/5 · {{ review.comment }}</p>
+                {% else %}
+                    <details {% if retry %} open {% endif %}>
+                        <summary>Leave a review</summary>
+                        <form class="stack" method="post" action="/assignments/{{ work.id }}/review">
+                            <input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><input type="hidden" name="work_id" value="{{ work.id }}">
+                            <label>Rating<select name="rating" required>
+                                    <option value="">Select rating</option>
+                                    {% for n in range(5, 0, -1) %}
+                                        <option value="{{ n }}" {% if retry and old('rating')|int == n %}selected{% endif %}>
+                                            {{ n }} / 5</option>
+                                    {% endfor %}
+                                </select></label>
+                            <label>Public comment
+                                <textarea required minlength="5" maxlength="2000" name="comment">{{ old('comment') if retry else '' }}</textarea>
+                            </label>
+                            <button>Publish review</button>
+                        </form>
+                    </details>
+                {% endif %}
+            {% endif %}
+        </article>
+    {% else %}<p class="panel">No matching assignments yet.</p>
+    {% endfor %}
+    {{ pager(assignments) }}
+{% endblock %}

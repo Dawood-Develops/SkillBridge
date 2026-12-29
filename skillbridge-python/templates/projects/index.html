@@ -1,0 +1,27 @@
+{% extends "layouts/app.html" %}
+{% block title %}Explore projects{% endblock %}
+{% block content %}
+    <div class="banner panel">
+        <div class="eyebrow">Marketplace</div>
+        <h1>Explore projects</h1>
+        <p>Find open micro-internships that fit your skills and schedule.</p>
+    </div>
+    <form action="/projects" method="get" class="panel filters">
+        <label>Search<input type="search" name="search" placeholder="Skill, title or business" maxlength="120"
+                value="{{ query('search') }}"></label>
+        {% for name, options in filters.items() %}
+            <label>{{ name|capitalize }}<select name="{{ name }}">
+                    {% for value, label in options.items() %}
+                        <option value="{{ value }}" {% if query(name) == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select></label>
+        {% endfor %}
+        <button>{{ icon('search', 17) }} Search</button>
+    </form>
+    <div class="split">
+        <h2>{{ projects.total }} {{ 'project' if projects.total == 1 else 'projects' }}</h2><a href="/projects">Clear
+            filters</a>
+    </div>
+    {% include 'projects/cards.html' %}
+    {{ pager(projects) }}
+{% endblock %}

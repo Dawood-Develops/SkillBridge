@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+    {% set selected = old('role', query('role', 'student')) %}
+    <form class="auth panel stack" method="post" action="/login">
+        <input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+        <div class="eyebrow">SkillBridge</div>
+        <h1>Welcome back</h1>
+        <div class="tabs">
+            {% for choice in ['student', 'business', 'admin'] %}
+                <a aria-label="{{ choice|capitalize }} Login" href="?role={{ choice }}"
+                    {% if selected == choice %} aria-current="page" {% endif %}>{{ choice|capitalize }}</a>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="role"
+            value="{{ selected if selected in ['business', 'admin'] else 'student' }}">
+        <label>Email address<input name="email" type="email" maxlength="255" autocomplete="username" required
+                value="{{ old('email') }}"></label>
+        <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+        <div class="split"><label><input type="checkbox" name="remember" value="1">Remember me</label><a
+                href="/forgot-password">Forgot password?</a></div>
+        <button>Login {{ icon('arrow') }}</button>
+        <p>New to SkillBridge? <a href="/register">Create an account</a></p>
+    </form>
+{% endblock %}

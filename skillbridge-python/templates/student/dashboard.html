@@ -1,0 +1,78 @@
+{% extends "layouts/app.html" %}
+{% block title %}Student dashboard{% endblock %}
+{% block content %}
+    <div class="panel banner">
+        <div class="eyebrow">Student dashboard</div>
+        <h1>{{ viewer.name }}</h1>
+        <p>{{ profile.university }}</p><a class="btn compact" href="/profile/{{ viewer.id }}/edit">Edit
+            profile</a>
+    </div>
+    <div class="grid two">
+        <section class="panel stack">
+            <h3>Student verification</h3>
+            {% if not profile %}<a
+                    href="/profile/{{ viewer.id }}/edit">Complete your profile</a>
+            {% else %}
+                <span
+                    class="badge {{ profile.status }}">{{ 'Verified Student' if profile.status == 'verified' else (profile.status|replace('_', ' ') if profile.card_path else 'Card needed') }}</span>
+                {% if profile.status == 'verified' %}
+                    <p>You can apply to open projects. <a href="/projects">Find a project</a></p>
+                {% endif %}
+                {% if profile.card_path %}
+                    <a href="/student-cards/{{ profile.id }}" target="_blank" rel="noopener">View my card
+                        ↗</a>
+                {% endif %}
+                {% if profile.feedback %}
+                    <p>{{ profile.feedback }}</p>
+                {% endif %}
+                {% if profile.status != 'verified' and (not profile.card_path or not profile.status in ['pending', 'pending_verification']) %}
+                    <form class="stack" action="/verification/upload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+                        <label>University card · PDF, JPG or PNG up to 5 MB<input required type="file"
+                                name="card" accept=".pdf,.jpg,.jpeg,.png"></label>
+                        <button>Upload for verification</button>
+                    </form>
+                {% elif profile.status != 'verified' %}
+                    <p>An administrator will review your card. We’ll notify you when a decision is made.</p>
+                {% endif %}
+            {% endif %}
+        </section>
+        <div class="panel stack">
+            <h3>Assignments</h3>
+            <div class="grid two"><span>Ongoing<b
+                        class="metric">{{ ongoing }}</b></span><span>Completed<b
+                        class="metric">{{ completed }}</b></span>
+            </div><a class="more" href="/student/assignments">Manage work {{ icon('arrow') }}</a>
+        </div>
+    </div>
+    <h2>My applications</h2>
+    {% for application in applications %}
+        <article class="panel stack">
+            <div class="split">
+                <h3>
+                    {% if application.project.suspended_at or application.project.business.user.suspended_at %}
+                        {{ application.project.title }} (unavailable)
+                    {% else %}
+                        <a href="/projects/{{ application.project_id }}">{{ application.project.title }}</a>
+                    {% endif %}
+                </h3><span
+                    class="badge {{ application.status }}">{{ application.status|replace('_', ' ') }}</span>
+            </div>
+            <p>{{ application.project.business.business_name }} ·
+                {{ application.created_at|date }}</p>
+            <details>
+                <summary>View application</summary>
+                <p class="copy">{{ application.cover_letter }}</p>
+                <p>{{ application.skills }} {{ application.portfolio_url }}</p>
+                {% if application.status in ['pending', 'under_review'] %}
+                    <form data-confirm="Withdraw permanently? You cannot reapply to this project." method="post"
+                        action="/student/applications/{{ application.id }}/withdraw"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><button
+                            class="danger compact">Withdraw application</button></form>
+                {% endif %}
+            </details>
+        </article>
+    {% else %}<p class="panel">You haven’t applied yet. <a href="/projects">Explore projects</a></p>
+    {% endfor %}
+    {{ pager(applications) }}
+    <h2>Recent opportunities</h2>{% include 'projects/cards.html' %}
+{% endblock %}

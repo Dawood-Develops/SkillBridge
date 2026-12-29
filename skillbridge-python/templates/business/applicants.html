@@ -1,0 +1,39 @@
+{% extends "layouts/app.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+    <a href="/business/projects">
+        ← My projects</a>
+    <h1>{{ project.title }}</h1>
+    <p>{{ applications.total }} applications · {{ remaining }} open positions</p>
+    {% for application in applications %}
+        <article class="panel stack">
+            <div class="split">
+                <h3><a href="/profile/{{ application.student.id }}">{{ application.student.name }}
+                        ↗</a></h3>
+                <span class="badge {{ application.status }}">{{ application.status|replace('_', ' ') }}</span>
+            </div>
+            {% if application.student.student_profile.status == 'verified' %}
+                <span class="badge verified">Verified Student</span>
+            {% endif %}
+            <p class="copy">{{ application.cover_letter }}</p>
+            <p>{{ application.skills }}</p>
+            {% if application.portfolio_url %}
+                <a href="{{ application.portfolio_url }}" rel="noreferrer">Portfolio ↗</a>
+            {% endif %}
+            {% if application.status in ['pending', 'under_review'] %}
+                <form class="actions" method="post"
+                    action="/business/applications/{{ application.id }}/handle"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+                    {% if remaining %}
+                        <button name="action" value="accept">Accept application</button>
+                    {% endif %}
+                    {% if application.status == 'pending' %}
+                        <button class="outline" name="action" value="review">Mark under review</button>
+                    {% endif %}
+                    <button class="danger" name="action" value="reject">Reject</button>
+                </form>
+            {% endif %}
+        </article>
+    {% else %}<p class="panel">No applications yet.</p>
+    {% endfor %}
+    {{ pager(applications) }}
+{% endblock %}

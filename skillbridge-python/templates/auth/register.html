@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+    {% set choice = 'business' if old('role', query('role')) == 'business' else 'student' %}
+    <form class="narrow panel stack registration" method="post" action="/register/{{ choice }}">
+        <input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+        <div class="eyebrow">Join SkillBridge</div>
+        <h1>{{ choice|capitalize }} Registration</h1>
+        <div class="tabs">
+            {% for option in ['student', 'business'] %}
+                <a href="?role={{ option }}"
+                    {% if choice == option %} aria-current="page" {% endif %}>{{ option|capitalize }}</a>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="role" value="{{ choice }}">
+        <label>Email address<input type="email" maxlength="255" name="email" value="{{ old('email') }}" required
+                autocomplete="email"></label>
+        {% include 'profile/fields.html' %}
+        <div class="grid two">{% include 'auth/new-password.html' %}</div>
+        <button>Create account {{ icon('arrow') }}</button>
+        <p>Already registered? <a href="/login?role={{ choice }}">Login</a></p>
+    </form>
+{% endblock %}

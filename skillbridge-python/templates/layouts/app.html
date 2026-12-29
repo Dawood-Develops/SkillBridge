@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}Student micro-internships{% endblock %} · SkillBridge</title>
+    <link rel="icon" href="/images/crest.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/app.css">
+    <script type="module" src="/static/js/app.js"></script>
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+        <div class="wrap bar">
+            <a class="brand" href="/"><img src="/images/crest.svg" alt="" width="41"
+                    height="41">SkillBridge</a>
+            <nav id="nav" aria-label="Main">
+                {% for href, text in links.items() %}
+                    <a href="{{ href }}" {% if current_path == href %}aria-current="page"{% endif %}>{{ text }}</a>
+                {% endfor %}
+                {% if viewer %} <form method="post" action="/logout"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><button class="link">Log out</button></form> {% endif %}
+            </nav>
+            <div class="actions account">
+                {% if not viewer %}
+                    <a href="/login" class="login">Login</a><a class="btn compact"
+                        href="/register">Register {{ icon('arrow', 16) }}</a>
+                {% else %}
+                                        <a class="bell" href="/notifications"
+                        aria-label="Notifications, {{ unread }} unread">{{ icon('bell', 22) }}
+                        {% if unread %}
+                            <b>{{ unread }}</b>
+                        {% endif %}
+                    </a>
+                    <a class="avatar" aria-label="My profile" href="/profile/{{ viewer.id }}">
+                        {% if viewer.portrait %}
+                            <img src="/profile/{{ viewer.id }}/portrait"
+                                alt="">{% else %}{{ viewer.name[0]|upper }}
+                        {% endif %}
+                    </a>
+                {% endif %}
+                <button type="button" id="menu" class="link" aria-expanded="false" aria-controls="nav"
+                    aria-label="Menu">{{ icon('menu', 24) }}</button>
+            </div>
+        </div>
+    </header>
+    <main id="main">
+        {% if notice or error %}
+        <div class="wrap">
+            {% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+            {% if error %}<div role="alert" class="notice bad">{{ error }}</div>{% endif %}
+        </div>
+        {% endif %}
+        {% block wide %}
+            <div class="wrap page">
+                {% block content %}{% endblock %}
+            </div>
+        {% endblock %}
+    </main>
+    <footer>
+        <div class="wrap split"><a class="brand" href="/"><img src="/images/crest.svg" width="30"
+                    height="30" alt="">SkillBridge</a>
+            <div class="actions"><a href="/projects">Projects</a><a href="/#how">How it works</a><span>©
+                    {{ today.year }} SkillBridge</span></div>
+        </div>
+    </footer>
+</body>
+
+</html>

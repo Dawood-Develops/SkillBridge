@@ -1,0 +1,43 @@
+<label>
+    Full name<input name="name" required maxlength="255" autocomplete="name"
+        value="{{ old('name', user.name if user else '') }}"></label>
+{% if choice == 'student' %}
+    <div class="grid two">
+        {% for key, label in {'university': 'University', 'department': 'Department', 'degree': 'Degree or program', 'academic_year': 'Academic year'}.items() %}
+            <label>{{ label }}<input required maxlength="255" name="{{ key }}"
+                    value="{{ old(key, profile[key]) }}"></label>
+        {% endfor %}
+    </div>
+    {% if not editing %}
+        <label>University registration number<input required name="reg_number" maxlength="255"
+                value="{{ old('reg_number') }}"></label>
+        <p>After signing up, upload a student card on your dashboard. You can browse projects while you wait for
+            approval.</p>
+    {% else %}
+        <p>Changing your name or university requires a new student card review.</p>
+        <label>About me
+            <textarea name="about_me" maxlength="1500">{{ old('about_me', profile.about_me) }}</textarea>
+        </label>
+        <label>Skills<input name="skills" maxlength="255" value="{{ old('skills', profile.skills) }}"></label>
+        {% for key, label in {'portfolio_url': 'Portfolio', 'github_url': 'GitHub', 'linkedin_url': 'LinkedIn'}.items() %}
+            <label>{{ label }} URL<input type="url" name="{{ key }}" maxlength="255"
+                    value="{{ old(key, profile[key]) }}"></label>
+        {% endfor %}
+    {% endif %}
+{% else %}
+    <div class="grid two">
+        {% for key, label in {'business_name': 'Business name', 'industry': 'Industry'}.items() %}
+            <label>{{ label }}<input required name="{{ key }}" maxlength="255"
+                    value="{{ old(key, profile[key]) }}"></label>
+        {% endfor %}
+    </div>
+    <label>Business description
+        <textarea required name="description" maxlength="3000">{{ old('description', profile.description) }}</textarea>
+    </label>
+    <label>Website (optional)<input name="website" type="url" maxlength="255"
+            value="{{ old('website', profile.website) }}"></label>
+    {% if editing %}
+        <label>Public contact details<input name="contact_details" maxlength="255"
+                value="{{ old('contact_details', profile.contact_details) }}"></label>
+    {% endif %}
+{% endif %}

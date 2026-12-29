@@ -1,0 +1,36 @@
+{% extends "layouts/app.html" %}
+{% block title %}Business dashboard{% endblock %}
+{% block content %}
+    <div class="banner panel">
+        <div class="eyebrow">Business dashboard</div>
+        <h1>{{ profile.business_name or viewer.name }}</h1>
+        <div class="actions">
+            {% if profile %}
+                <a class="btn" href="/business/projects/create">Post a project {{ icon('arrow') }}</a>
+            {% endif %}
+            <a class="btn outline" href="/profile/{{ viewer.id }}/edit">Edit profile</a>
+        </div>
+    </div>
+    {% if profile %}
+        <div class="grid three">
+            <a class="panel" href="/business/projects">My projects<span
+                    class="metric">{{ project_count }}</span></a>
+            <a class="panel" href="/business/assignments">Ongoing assignments<span
+                    class="metric">{{ ongoing }}</span></a>
+            <a class="panel" href="/business/assignments?status=submitted">Ready for review<span
+                    class="metric">{{ submitted }}</span></a>
+        </div>
+        <h2>Applications to review</h2>
+        {% for application in applications %}
+            <div class="panel split">
+                <div>
+                    <h3>{{ application.student.name }}</h3>
+                    <p>{{ application.project.title }}</p>
+                </div><a class="more" href="/business/projects/{{ application.project_id }}/applications">Review
+                    applicants {{ icon('arrow') }}</a>
+            </div>
+        {% else %}<p class="panel">You’re up to date. New applications will appear here.</p>
+        {% endfor %}
+        {{ pager(applications) }}
+    {% endif %}
+{% endblock %}

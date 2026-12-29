@@ -1,0 +1,24 @@
+{% macro pager(page) %}
+{% if page.pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+    <p>{% if page.rows %}Showing <strong>{{ page.first }}–{{ page.last }}</strong> of {{ page.total }} results{% else %}No results on this page{% endif %}</p>
+    <div class="page-links">
+        {% if page.number == 1 %}
+            <span aria-disabled="true" aria-label="Previous page">{{ icon('arrow') }}</span>
+        {% else %}
+            <a href="{{ page.url(page.number-1) }}" rel="prev" aria-label="Previous page">{{ icon('arrow') }}</a>
+        {% endif %}
+        {% for n in page.numbers %}
+            {% if not loop.first and n > loop.previtem+1 %}<span>…</span>{% endif %}
+            {% if n == page.number %}<span aria-current="page">{{ n }}</span>
+            {% else %}<a href="{{ page.url(n) }}" aria-label="Go to page {{ n }}">{{ n }}</a>{% endif %}
+        {% endfor %}
+        {% if page.number < page.pages %}
+            <a href="{{ page.url(page.number+1) }}" rel="next" aria-label="Next page">{{ icon('arrow') }}</a>
+        {% else %}
+            <span aria-disabled="true" aria-label="Next page">{{ icon('arrow') }}</span>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+{% endmacro %}

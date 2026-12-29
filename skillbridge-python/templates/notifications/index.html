@@ -1,0 +1,31 @@
+{% extends "layouts/app.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+    <div class="split">
+        <h1>Notifications</h1>
+        {% if unread %}
+            <form method="post" action="/notifications/read-all"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><button>Mark all as read</button>
+            </form>
+        {% endif %}
+    </div>
+    {% for notification in notifications %}
+        {% set path = notification.path %}
+        <article class="panel stack">
+            <div class="split"><span
+                    class="badge {{ '' if notification.read_at else 'verified' }}">{{ 'Read' if notification.read_at else 'Unread' }}</span><time>{{ notification.created_at|ago }}</time>
+            </div>
+            <p class="copy">{{ notification.message }}</p>
+            <div class="actions">
+                {% if path %}
+                    <a href="{{ path }}">View details</a>
+                {% endif %}
+                {% if not notification.read_at %}
+                    <form method="post" action="/notifications/{{ notification.id }}/read"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}"><button
+                            class="compact outline">Mark as read</button></form>
+                {% endif %}
+            </div>
+        </article>
+    {% else %}<p class="panel">You have no notifications yet.</p>
+    {% endfor %}
+    {{ pager(notifications) }}
+{% endblock %}

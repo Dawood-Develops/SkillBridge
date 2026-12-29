@@ -1,0 +1,99 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ user.name }}{% endblock %}
+{% block content %}
+    {% from 'components/report.html' import report_form with context %}
+    {% set own = viewer == user %}
+    <div class="panel banner">
+        <div class="actions"><span class="avatar big">
+                {% if user.portrait %}
+                    <img alt=""
+                        src="/profile/{{ user.id }}/portrait">{% else %}{{ user.name[0] }}
+                {% endif %}
+            </span>
+            <div><span class="badge">{{ user.role|capitalize }}</span>
+                {% if user.student_profile.status == 'verified' %}
+                    <span class="badge verified">Verified Student</span>
+                {% endif %}
+                <h1>{{ user.business_profile.business_name or user.name }}</h1>
+            </div>
+        </div>
+        {% if own and role != 'admin' %}
+            <a class="btn" href="/profile/{{ user.id }}/edit">Edit profile</a>
+        {% endif %}
+    </div>
+    <div class="grid two">
+        <section class="panel stack">
+            <h2>Profile</h2>
+            {% if student %}
+                <div>
+                    <h3>{{ student.university }}</h3>
+                    <p>{{ student.department }} · {{ student.degree }} · {{ student.academic_year }}</p>
+                </div>
+                {% if student.about_me %}
+                    <p class="copy">{{ student.about_me }}</p>
+                {% endif %}
+                {% if student.skills %}
+                    <p>{{ student.skills }}</p>
+                {% endif %}
+                <div class="actions">
+                    {% for key, name in {'portfolio_url': 'Portfolio', 'github_url': 'GitHub', 'linkedin_url': 'LinkedIn'}.items() %}
+                        {% if student[key] %}
+                            <a href="{{ student[key] }}" rel="noreferrer">{{ name }} ↗</a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% elif business %}
+                <h3>{{ business.industry }}</h3>
+                <p class="copy">{{ business.description }}</p>
+                {% if business.website %}
+                    <a href="{{ business.website }}" rel="noreferrer">{{ business.website }} ↗</a>
+                {% endif %}
+                <p>{{ business.contact_details }}</p>
+            {% endif %}
+            {% if own %}
+            <p>{{ user.name }} · {{ user.email }}</p>{% else %}{{ report_form('user', user.id) }}
+            {% endif %}
+        </section>
+        <section class="panel stack">
+            <h2>Reviews</h2>
+            {% if reviews|length %}
+                <h3>★ {{ '%.1f'|format(average) }} / 5 ·
+                    {{ reviews|length }} total</h3>
+            {% endif %}
+            {% for review in reviews %}
+                <article id="review-{{ review.id }}"><a
+                        href="/profile/{{ review.reviewer_id }}">{{ review.reviewer.name }}</a> ·
+                    {{ review.rating }}/5
+                    <p class="copy">{{ review.comment }}</p>
+                    <p>{{ review.assignment.project.title }}</p>
+                    {% if review.reviewer_id != viewer.id %}
+                        {{ report_form('review', review.id) }}
+                    {% endif %}
+                </article>
+            {% else %}<p>No reviews yet.</p>
+            {% endfor %}
+        </section>
+    </div>
+    {% if projects and projects.total %}
+        <h2>Published projects</h2>{% include 'projects/cards.html' %} {{ pager(projects) }}
+    {% endif %}
+    {% if completed %}
+        <h2>Completed work</h2>
+        {% for work in completed %}
+            <div class="panel">{{ work.project.title }}</div>
+        {% endfor %}
+    {% endif %}
+    {% if reports.total %}
+        <h2>My reports</h2>
+        {% for report in reports %}
+            <div class="panel">
+                <div class="split">
+                    <h3>{{ report.target_type|capitalize }} #{{ report.target_id }} &middot; {{ report.reason|capitalize }}</h3>
+                    <span class="badge">{{ report.status|replace('_', ' ') }}</span>
+                </div>
+                <p>{{ report.description }}</p>
+            </div>
+        {% endfor %}
+        {{ pager(reports) }}
+    {% endif %}
+{% endblock %}

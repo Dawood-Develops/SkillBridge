@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+    <h1>Reports</h1>
+    {% for report in reports %}
+        {% set review = reviews.get(report.target_id) if report.target_type == 'review' else none %}
+        {% set url = report.link(review) %}
+        <article class="panel stack">
+            <div class="split">
+                <h3>{{ report.reason|capitalize }} · {{ report.target_type }} #{{ report.target_id }}</h3>
+                {% if url %}
+                    <a href="{{ url }}">Inspect {{ report.target_type }} ↗</a>
+                {% endif %}
+            </div>
+            <p>{{ report.reporter.name }} · {{ report.created_at|ago }}</p>
+            <p class="copy">{{ report.description }}</p>
+            <form class="stack" method="post" action="/admin/reports/{{ report.id }}"><input type="hidden" name="_token" value="{{ csrf }}"><input type="hidden" name="_back" value="{{ current_url }}">
+                <input type="hidden" name="report_id" value="{{ report.id }}">
+                {% if report.target_type == 'review' and review %}
+                    <blockquote class="panel">{{ review.rating }}/5 &middot; {{ review.comment }}</blockquote>
+                    <label>Review visibility
+                        <select name="visibility">
+                            <option value="">Keep {{ 'hidden' if review.hidden_at else 'visible' }}</option>
+                            <option value="{{ 'restore' if review.hidden_at else 'hide' }}">{{ 'Restore' if review.hidden_at else 'Hide' }} review (requires notes)</option>
+                        </select>
+                    </label>
+                {% endif %}
+                <label>Status<select name="status">
+                        {% for state in ['pending', 'under_review', 'resolved', 'dismissed'] %}
+                            <option value="{{ state }}" {% if state == report.status %}selected{% endif %}>
+                                {{ state|replace('_', ' ')|capitalize }}</option>
+                        {% endfor %}
+                    </select></label>
+                <label>Private admin notes
+                    <textarea name="admin_notes" maxlength="2000">{{ old('admin_notes') if old('report_id')|int == report.id else report.admin_notes }}</textarea>
+                </label><button>Update report</button>
+            </form>
+        </article>
+    {% else %}<p class="panel">No reports received.</p>
+    {% endfor %}
+    {{ pager(reports) }}
+{% endblock %}

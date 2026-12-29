@@ -1,0 +1,58 @@
+{% extends "layouts/app.html" %}
+{% block wide %}
+    <section class="hero" aria-labelledby="welcome">
+        <div class="wrap hero-copy">
+            <div class="eyebrow">University micro-internships</div>
+            <h1 id="welcome"><span>Turn your skills</span> <span>into <em>experience.<svg class="headline-stroke" aria-hidden="true" viewBox="0 0 360 14" preserveAspectRatio="none"><path pathLength="1" d="M2 11 Q156 -3 358 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></em></span></h1>
+            <p>Work on short-term projects with real businesses and build a portfolio while you study.</p>
+            <div class="actions">
+                <a href="/projects" class="btn">Explore projects {{ icon('arrow') }}</a>
+                {% if not role or role == 'business' %}
+                    <a href="{{ '/business/projects/create' if role else '/register?role=business' }}"
+                        class="btn outline">{{ icon('case') }} Post a project</a>
+                {% else %}
+                    <a class="btn outline" href="/{{ role }}/dashboard">My dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+        {% include 'components/landscape.html' %}
+    </section>
+    <section class="wrap latest">
+        <div class="split">
+            <h2>Latest projects</h2>
+            <a class="more" href="/projects">View all projects {{ icon('arrow') }}</a>
+        </div>
+        {% include 'projects/cards.html' %}
+    </section>
+    <section class="wrap section journey" id="how">
+        <div class="journey-art">
+            <img src="/images/collaboration.webp" loading="lazy" width="1250" height="833" alt="Students working together around a laptop.">
+        </div>
+        <div class="stack">
+            <h2>How it works</h2>
+            <ol class="steps">
+                <li><h3>Verify your student card</h3>
+                    <p>Register as a student and upload your university ID for a private review.</p>
+                </li>
+                <li><h3>Find a project</h3>
+                    <p>Choose a brief that fits your schedule. Send a cover letter and share examples of your work.</p>
+                </li>
+                <li><h3>Build your portfolio</h3>
+                    <p>Submit your work, make revisions, and exchange reviews with the business.</p>
+                </li>
+            </ol>
+            {% if not viewer %}
+                <a href="/register?role=student" class="btn">Join as a student {{ icon('arrow') }}</a>
+            {% endif %}
+        </div>
+    </section>
+    <section class="wrap panel banner" id="business">
+        <div class="eyebrow">For businesses</div>
+        <h2>Work with verified students</h2>
+        <p>Publish a brief, compare applications, and review deliverables in one workspace.</p>
+        {% if not role or role == 'business' %}
+            <a class="btn" href="{{ '/business/projects/create' if role else '/register?role=business' }}">Post a project
+                {{ icon('arrow') }}</a>
+        {% endif %}
+    </section>
+{% endblock %}
